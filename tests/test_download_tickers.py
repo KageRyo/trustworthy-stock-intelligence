@@ -155,6 +155,20 @@ def test_configure_yfinance_cache_uses_writable_env_path(monkeypatch, tmp_path) 
     assert calls == [str(cache_dir)]
 
 
+def test_configure_yfinance_cache_defaults_to_private_temporary_directory(monkeypatch) -> None:
+    calls: list[str] = []
+
+    monkeypatch.delenv("TSI_YFINANCE_CACHE_DIR", raising=False)
+    monkeypatch.setattr(download_module.yf, "set_tz_cache_location", calls.append)
+
+    configure_yfinance_cache()
+
+    cache_dir = Path(calls[0])
+    assert cache_dir.name.startswith("tsi-yfinance-cache-")
+    assert cache_dir.is_dir()
+    assert cache_dir.stat().st_mode & 0o777 == 0o700
+
+
 def test_file_sha256_fingerprints_downloaded_artifacts(tmp_path: Path) -> None:
     artifact = tmp_path / "ohlcv.csv"
     artifact.write_bytes(b"date,ticker\n2026-01-01,0050\n")

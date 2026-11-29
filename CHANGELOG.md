@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Remove the unused `ta` package from the `data` extra. Nothing imports it, and because it ships only as a source archive, installing the extra ran its build script.
+- Keep the yfinance cache in a private temporary directory for each process unless `TSI_YFINANCE_CACHE_DIR` is set. The shared `/tmp/tsi-yfinance-cache` path is no longer used.
+- Use `crypto.getRandomValues` instead of `Math.random` for session watchlist names when `crypto.randomUUID` is unavailable, for example when the dashboard is served over plain HTTP.
+- Run both dashboard containers as non-root users. The Streamlit image installs from `uv.lock` with wheels only, and the stock dashboard image installs npm packages without lifecycle scripts and copies only the files it needs.
+- CI and release installs use wheels only from `uv.lock` and skip npm lifecycle scripts. The E2E database uses trust authentication instead of a hard-coded password.
+
 ## 0.11.3 - 2026-11-15
 
 - Build the Go API with Go 1.27.4 to include the standard-library security fix.
