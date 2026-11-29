@@ -45,7 +45,7 @@ jobs:
 
       - name: Install and smoke-test the built wheel
         run: |
-          uv pip install --no-deps --no-build dist/*.whl
+          uv pip install --no-deps --no-build ./dist/*.whl
           uv pip check
           uv run --locked --no-sync python -m tsi --version
           test "$(uv run --locked --no-sync tsi --version)" = "tsi ${GITHUB_REF_NAME#v}"
