@@ -15,7 +15,7 @@ It focuses on calibration, uncertainty, abstention, transparency, auditability, 
 
 ## Current state
 
-Version `0.11.0` is an operational prototype. It keeps the `0.9.0` model and adds:
+Version `0.11.4` is an operational prototype. It keeps the `0.9.0` model and adds:
 
 - daily pooled-model refreshes for each market, with validated bundles published for on-demand analysis (see [local operations](guides/local_operations.md));
 - audited TPEx close corrections backed by official prices;

@@ -1,6 +1,6 @@
 # TSI Stock Dashboard
 
-Version: `0.11.0`
+Version: `0.11.4`
 
 TypeScript dashboard for the PostgreSQL-backed Go warning API.
 
