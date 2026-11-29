@@ -6,12 +6,16 @@ should prefer a licensed and versioned market data source.
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
+import shutil
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from functools import cache
 from hashlib import sha256
 from pathlib import Path
 from typing import Iterable, Literal
@@ -167,11 +171,26 @@ def batched(items: list[str], batch_size: int) -> Iterable[list[str]]:
         yield items[start : start + batch_size]
 
 
-def configure_yfinance_cache() -> None:
-    """Point yfinance's timezone cache at a known writable local directory."""
+@cache
+def _private_yfinance_cache_dir() -> Path:
+    cache_dir = Path(tempfile.mkdtemp(prefix="tsi-yfinance-cache-"))
+    atexit.register(shutil.rmtree, cache_dir, ignore_errors=True)
+    return cache_dir
 
-    cache_dir = Path(os.getenv("TSI_YFINANCE_CACHE_DIR", "/tmp/tsi-yfinance-cache"))
-    cache_dir.mkdir(parents=True, exist_ok=True)
+
+def configure_yfinance_cache() -> None:
+    """Point yfinance's timezone cache at a known writable local directory.
+
+    ``TSI_YFINANCE_CACHE_DIR`` selects a persistent directory. Otherwise each process uses its own
+    private temporary directory instead of a shared, predictable path under ``/tmp``.
+    """
+
+    configured_dir = os.getenv("TSI_YFINANCE_CACHE_DIR")
+    if configured_dir:
+        cache_dir = Path(configured_dir)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        cache_dir = _private_yfinance_cache_dir()
     set_cache_location = getattr(yf, "set_tz_cache_location", None)
     if callable(set_cache_location):
         set_cache_location(str(cache_dir))

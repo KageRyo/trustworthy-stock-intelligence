@@ -138,10 +138,13 @@ function normalizeTicker(value: string): string {
 }
 
 function createSessionWatchlistName(): string {
+  // randomUUID is limited to secure contexts; getRandomValues also works over plain HTTP.
   const randomID =
-    typeof globalThis.crypto?.randomUUID === "function"
+    typeof globalThis.crypto.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
   return `session-${randomID.replace(/[^a-zA-Z0-9-]/g, "")}`;
 }
 

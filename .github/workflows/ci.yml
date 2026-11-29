@@ -30,7 +30,7 @@ jobs:
 
       - name: Install Python dependencies
         run: >-
-          uv sync --locked
+          uv sync --locked --no-build
           --extra dev
           --extra data
           --extra deep
@@ -93,7 +93,7 @@ jobs:
           cache-dependency-path: frontend/stock-dashboard/package-lock.json
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run frontend tests
         run: npm test -- --run
@@ -108,7 +108,7 @@ jobs:
     name: Watchlist-to-warning E2E
     runs-on: ubuntu-latest
     env:
-      TSI_E2E_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/tsi_e2e
+      TSI_E2E_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/tsi_e2e
       TSI_E2E_API_BINARY: /tmp/tsi-api-gateway
       TSI_E2E_ANALYSIS_PATH: /tmp/tsi-analysis.json
       TSI_E2E_API_PORT: "18081"
@@ -118,7 +118,7 @@ jobs:
         env:
           POSTGRES_DB: tsi_e2e
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -142,7 +142,7 @@ jobs:
           enable-cache: true
 
       - name: Install Python E2E dependencies
-        run: uv sync --locked --extra dev --extra data --extra db
+        run: uv sync --locked --no-build --extra dev --extra data --extra db
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -166,7 +166,7 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend/stock-dashboard
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Validate Go API payload with frontend runtime schema
         working-directory: frontend/stock-dashboard
