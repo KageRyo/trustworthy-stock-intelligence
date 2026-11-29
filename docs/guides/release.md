@@ -2,6 +2,10 @@
 
 Historical release scopes below retain the issue status at each release. The current universe-data decision is [ADR 0010](../decisions/0010-accept-universe-data-limitations.md): accept the disclosed limitation and defer the formal historical benchmark; Issue #29 is retired as not planned, not as completed research.
 
+## 0.11.4 Scope
+
+Security maintenance for the existing serving and model contracts. The `data` extra no longer installs the unused `ta` package. Without `TSI_YFINANCE_CACHE_DIR`, the yfinance cache is a private directory for each process and no longer persists between runs. Both dashboard containers run as non-root users, and the Go API uses pgx 5.13.0. No retraining or database migration is included.
+
 ## 0.11.0 Scope
 
 Require Python 3.11 or newer so all supported environments can use patched Pillow 13. Update nbconvert and uv security baselines. The serving model and database schemas are unchanged; Python 3.10 users must upgrade their interpreter before installing this release.
@@ -110,8 +114,8 @@ Configure PyPI's Trusted Publisher with owner `KageRyo`, repository `trustworthy
 The package-only release sequence is:
 
 ```bash
-git tag -a v0.11.0 -m "release: v0.11.0"
-git push origin v0.11.0
+git tag -a v0.11.4 -m "release: v0.11.4"
+git push origin v0.11.4
 ```
 
 ## 0.4.0 Scope
@@ -181,6 +185,6 @@ The CI `Watchlist-to-warning E2E` job additionally starts PostgreSQL 17, applies
 1. Prepare the version and changelog changes on a release branch.
 1. Merge the release PR only after all required checks pass.
 1. Confirm the merge commit is the current `main` head and rerun all checks.
-1. Create an annotated `v0.11.0` tag on that verified commit.
-1. Push the tag and create a GitHub Release with `--verify-tag`.
+1. Create an annotated `v0.11.4` tag on that verified commit.
+1. Push the tag. The release workflow publishes to PyPI and then creates the GitHub Release with `--verify-tag`; do not create the release by hand first.
 1. Confirm the remote tag, release target, release notes, and downloadable source archives.
