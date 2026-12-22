@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build the Go API with Go 1.27.5, which fixes two standard-library vulnerabilities reachable from the API: GO-2026-7052 in `net/http` HTTP/2 and GO-2026-7038 in `encoding/json`.
+
 ## 0.11.4 - 2026-11-29
 
 - Remove the unused `ta` package from the `data` extra. Nothing imports it, and because it ships only as a source archive, installing the extra ran its build script.
