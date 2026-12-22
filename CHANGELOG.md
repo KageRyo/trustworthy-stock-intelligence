@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 0.11.5 - 2026-12-22
+
 - Build the Go API with Go 1.27.5, which fixes two standard-library vulnerabilities reachable from the API: GO-2026-7052 in `net/http` HTTP/2 and GO-2026-7038 in `encoding/json`.
+- Update locked docutils to 0.23.1 for CVE-2026-144963 and CVE-2026-144966. Only the `dev` extra uses it, through twine.
+- Refresh frontend dependencies and update locked filelock to 4.3.0.
 
 ## 0.11.4 - 2026-11-29
 
