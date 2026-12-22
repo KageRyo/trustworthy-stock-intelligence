@@ -60,7 +60,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache-dependency-path: services/api-gateway-go/go.mod
 
       - name: Run Go vet
@@ -147,7 +147,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache-dependency-path: services/api-gateway-go/go.mod
 
       - name: Build Go API binary
