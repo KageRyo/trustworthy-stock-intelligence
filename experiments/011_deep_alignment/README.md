@@ -64,6 +64,6 @@ PYTHONPATH=src python -m scripts.audit_deep_alignment \
 ## Limitations
 
 - The current S&P 100 constituent list has survivorship bias. It is not a point-in-time universe and does not close Issue #29.
-- The pilot uses Yahoo Finance/yfinance input. It does not establish data rights for redistribution or formal research claims.
-- This comparison evaluates one fixed Transformer configuration. It does not prove that every deep architecture is ineffective.
+- The pilot uses Yahoo Finance/yfinance input. Redistribution or formal research needs separate data rights.
+- This comparison evaluates one fixed Transformer configuration. Other deep architectures may perform differently.
 - High false-discovery rates make both tuned warning policies unsuitable for a trustworthy production claim without further policy and validation work.

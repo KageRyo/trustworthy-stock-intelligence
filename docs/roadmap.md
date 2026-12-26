@@ -54,7 +54,7 @@ The served model is described in the [model card](model_card.md). The evidence b
 
 ## Deferred
 
-- **Formal historical-universe benchmark (Issue #29):** survivorship bias and unverified inactive/delisted coverage are accepted limitations of the current scope ([ADR 0010](decisions/0010-accept-universe-data-limitations.md)). The comparison machinery and [Experiment 021](../experiments/021_public_snapshot_proxy/README.md) remain available, but do not establish that the bias is resolved. Revisit when historical membership, identities, usage rights and matching prices can support the formal paired evaluation.
+- **Formal historical-universe benchmark (Issue #29):** survivorship bias and unverified inactive/delisted coverage are accepted limitations of the current scope ([ADR 0010](decisions/0010-accept-universe-data-limitations.md)). The comparison machinery and [Experiment 021](../experiments/021_public_snapshot_proxy/README.md) remain available, but the bias is not resolved. Revisit when historical membership, identities, usage rights and matching prices can support the formal paired evaluation.
 
 Automated trading, investment-recommendation wording, LLM-based advice, full multimodal learning, and production authentication or paid plans.
 

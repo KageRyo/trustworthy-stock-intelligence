@@ -43,8 +43,8 @@ It is pilot research evidence, not investment advice or a trading-performance cl
 
 Findings:
 
-- **Precision targets do not transfer.** Calibration targets of 0.2, 0.25, and 0.3 realized test precision of 0.162, 0.205, and 0.221. Each target was met on only 54–69% of calibration windows. A precision promise would therefore be misleading.
-- **Alert-rate caps are the honest knob.** They control volume and raise precision monotonically. `alert_rate:0.05` beats F1 precision in 85% of folds and cuts alert days per ticker-month from 6.75 to 1.67.
+- **Precision targets do not transfer.** Calibration targets of 0.2, 0.25, and 0.3 realized test precision of 0.162, 0.205, and 0.221. Each target was met on only 54–69% of calibration windows. The policy therefore cannot promise a precision level.
+- **Alert-rate caps work as expected.** They control volume and raise precision monotonically. `alert_rate:0.05` beats F1 precision in 85% of folds and cuts alert days per ticker-month from 6.75 to 1.67.
 - **Pooled precision is flattered by market-wide stress.** Calibration-chosen thresholds are absolute probabilities, so the realized alert rate rises in crises. In the fold starting 2020-02-04, `alert_rate:0.05` alerted on 71% of rows at precision 0.44 and recall 0.78. That is the desired behavior, but the typical fold gain is more modest: fold-median precision is 0.159 versus 0.133 for F1.
 - **Fewer alerts cost recall.** Recall falls from 0.52 to 0.20 at `alert_rate:0.05`. Under F1, the old watch ratio (watch = 0.8 × alert) marked 60% of rows as watch or alert, which is too broad to be informative.
 

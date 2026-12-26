@@ -27,13 +27,13 @@ Yahoo Finance serves TPEx-listed and emerging stocks under `.TWO`. The official 
 
 The resolved market is retained in the ticker metadata. An emerging stock is recorded as `emerging`, not as `twse`, `tpex`, or a generic Taiwan market. Ticker symbols remain strings so leading zeroes and suffix letters are not lost.
 
-Provider payloads cross an explicit schema boundary before they become OHLCV rows. A successful provider response does not guarantee sufficient history for a calibrated prediction; the API may return a typed `abstain` result instead.
+Provider payloads cross an explicit schema boundary before they become OHLCV rows. A successful provider response can still have too little history for a calibrated prediction. The API may then return a typed `abstain` result.
 
 ## Interval and Model Boundaries
 
-The ingestion command accepts `1m`, `5m`, and `1d` intervals. The near-real-time target is five-minute freshness, but the current drawdown-risk model is trained and described as a daily model. Until an intraday training/evaluation protocol exists, five-minute bars are an ingestion/freshness capability only and must not be presented as five-minute prediction validation.
+The ingestion command accepts `1m`, `5m`, and `1d` intervals. The near-real-time target is five-minute freshness, but the current drawdown-risk model is trained and described as a daily model. Until an intraday training/evaluation protocol exists, five-minute bars are used only for ingestion and freshness. The model has not been validated on them.
 
-The typed freshness policy currently classifies a five-minute cutoff as `fresh` through 600 seconds, `stale` through 3,600 seconds with warning downgrade/abstention, and `unusable` after that with a serving block. These are safety thresholds, not evidence that a provider supplies complete or correct five-minute history. The next validation step is a provider-specific quality audit covering bar gaps, duplicates, timestamp/calendar alignment, OHLCV invariants, revisions, and per-ticker coverage before enabling any interval-trained model.
+The typed freshness policy currently classifies a five-minute cutoff as `fresh` through 600 seconds, `stale` through 3,600 seconds with warning downgrade/abstention, and `unusable` after that with a serving block. These safety thresholds do not check whether a provider's five-minute history is complete or correct. The next validation step is a provider-specific quality audit covering bar gaps, duplicates, timestamp/calendar alignment, OHLCV invariants, revisions, and per-ticker coverage before enabling any interval-trained model.
 
 The repository now provides a redacted, schema-first audit for that validation boundary:
 

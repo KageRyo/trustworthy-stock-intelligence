@@ -132,7 +132,7 @@ git push origin v0.11.5
 - dashboard operational states and richer session-scoped watchlists
 - readiness, structured observability, metrics, and deterministic PostgreSQL watchlist-to-warning E2E coverage
 
-The release does not claim a high-precision warning policy, a trading edge, all-market coverage, point-in-time historical membership, or externally validated cross-market suitability. Issue #29 remains open because the actual licensed historical constituent archive and comparable benchmark rerun are not present in the repository.
+Known limits: warning precision is low, not every market is covered, historical membership is not point-in-time, cross-market results are not externally validated, and trading performance was not tested. Issue #29 remains open because the actual licensed historical constituent archive and comparable benchmark rerun are not present in the repository.
 
 ## Version Files
 

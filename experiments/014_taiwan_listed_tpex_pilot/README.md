@@ -2,7 +2,7 @@
 
 ## Result
 
-This current-universe research pilot evaluates three TWSE and three TPEx-listed companies on the same 39 purged walk-forward folds. It advances Issue #23, but does not establish all-Taiwan, emerging-market, point-in-time, or investment performance coverage.
+This current-universe research pilot evaluates three TWSE and three TPEx-listed companies on the same 39 purged walk-forward folds. It advances Issue #23. It does not cover all of Taiwan, the emerging market, point-in-time membership, or investment performance.
 
 | Model                                 | Cal. AUC | Cal. PR-AUC | Cal. Brier | Cal. ECE | Tuned precision | Tuned recall | Tuned F1 | Tuned FPR | Tuned FDR | Alert coverage |
 | ------------------------------------- | -------: | ----------: | ---------: | -------: | --------------: | -----------: | -------: | --------: | --------: | -------------: |
@@ -10,7 +10,7 @@ This current-universe research pilot evaluates three TWSE and three TPEx-listed 
 | Random Forest (100 trees)             |   0.5283 |      0.1624 |     0.1237 |   0.0864 |          0.1500 |       0.5558 |   0.2024 |    0.5208 |    0.8500 |         0.5249 |
 | HistGradientBoosting (100 iterations) |   0.5041 |      0.1601 |     0.1238 |   0.0861 |          0.1447 |       0.5086 |   0.2010 |    0.4933 |    0.8553 |         0.4982 |
 
-Logistic regression is the strongest fixed configuration in this pilot, but its calibrated AUC is only modestly above random and every tuned policy has a high false-discovery rate. These models are not production-ready warning policies and must not be treated as investment advice.
+Logistic regression is the strongest fixed configuration in this pilot, but its calibrated AUC is only modestly above random and every tuned policy has a high false-discovery rate. These models are not ready for production warnings.
 
 ## Data and Protocol
 

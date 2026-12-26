@@ -40,7 +40,7 @@ The published `deep` extra records the pinned compatible matrix `torch==2.15.0`,
 
 ## Python API
 
-The top-level imports are deliberately small and stable:
+The top-level imports are few and stable:
 
 ```python
 from tsi import (
@@ -64,7 +64,7 @@ model = LogisticRiskModel().fit(
 )
 ```
 
-The package functions do not claim causal explanations or investment advice. Labels use future observations by design and must only be used after a leakage-aware temporal split in an experiment.
+The explanations these functions return are not causal. Labels use future observations, so use them only after a leakage-aware temporal split in an experiment.
 
 ## CLI
 
