@@ -11,7 +11,7 @@ Experiments 007 to 018 evaluate a fixed 252-date training window. Serving does s
 
 The question came from Experiment 019. In the S&P 100 fold that tests 2020-05-19 to 2020-08-17, the expanding-window logistic model ranks test rows at AUC 0.660, but its calibration window (the 2020 crash, 42% event rate) gives a Platt slope of -0.19 and a calibrated AUC of 0.340. The Experiment 007 audit had already found one reversed fold (fold 8, slope -0.798, 2018 test window), but serving was never guarded.
 
-It is pilot research evidence, not investment advice or a trading-performance claim.
+This is a pilot study. It doesn't measure trading returns, so please don't trade on it.
 
 ## Data
 

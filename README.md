@@ -13,7 +13,7 @@ Trustworthy Stock Intelligence analyzes short-horizon drawdown risk for US and T
 
 Every result comes from a PostgreSQL-backed, schema-first pipeline that you can audit and reproduce.
 
-> **Not investment advice.** This is an operational prototype and a public portfolio project for trustworthy ML. It does not trade, recommend positions, or predict prices, and its pilot evidence is not externally validated.
+> **Please don't trade on this.** It's a working prototype and a portfolio project about trustworthy ML. It flags risk but doesn't predict prices or place trades, and the pilot results haven't been validated on outside data.
 
 ![Stock risk dashboard in English with sample data for ticker 2330. The calibrated risk is 22%, the level is watch, the trust score is 92%, and the data is fresh.](docs/assets/dashboard-en.png)
 

@@ -16,7 +16,7 @@ This experiment adds two feature families and compares named feature sets on ide
   - _Relative_: excess return versus SPY over 5 and 20 days, excess return versus the ticker's Select Sector SPDR ETF over 5 and 20 days, and a 60-day beta.
   - _Regime_: SPY 5-day return, SPY drawdown from its 60-day high, VIX level, and VIX 5-day change.
 
-It is pilot research evidence, not investment advice or a trading-performance claim.
+This is a pilot study. It doesn't measure trading returns, so please don't trade on it.
 
 ## Protocol
 

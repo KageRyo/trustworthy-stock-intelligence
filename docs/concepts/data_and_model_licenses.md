@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-07-29.
 
-This document distinguishes repository licensing from the rights attached to external market data. It is a project policy, not legal advice.
+The license on this repository and the rights on outside market data are separate, and this page covers both. These are this project's own rules. For a legal question, ask a lawyer.
 
 ## Repository Code
 

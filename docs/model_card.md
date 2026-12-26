@@ -101,7 +101,7 @@ Each prediction lists up to five feature attributions. An attribution is the log
 ## Limitations and risks
 
 - **Data:**
-  - Results come from current-constituent pilots on Yahoo data. They are not externally validated and carry survivorship and provider-revision risk. Authoritative historical membership and matching inactive/delisted OHLCV coverage remain unverified; missing coverage is unknown, not zero.
+  - Results come from current-constituent pilots on Yahoo data. They haven't been validated on outside data, and survivorship bias or later data revisions could change them. Authoritative historical membership and matching inactive/delisted OHLCV coverage remain unverified; missing coverage is unknown, not zero.
   - Metrics describe the selected samples, snapshots and evaluation dates. They do not cover the full historical index, the whole market, or investment returns.
   - [Experiment 021](../experiments/021_public_snapshot_proxy/README.md) provides a two-fold weekly public-snapshot sensitivity comparison. It does not remove or quantify survivorship bias. This limitation is accepted under [ADR 0010](decisions/0010-accept-universe-data-limitations.md); the formal benchmark is deferred.
   - Taiwan evidence covers listed large caps and a 199-stock TWSE sample. TPEx and emerging coverage is thin.

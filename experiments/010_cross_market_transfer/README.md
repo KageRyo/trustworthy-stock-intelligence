@@ -2,7 +2,7 @@
 
 ## Status
 
-This is a reproducible logistic-baseline transfer pilot for Issue #24. It completes the evaluator and records US/Taiwan within-market and cross-market results, but it does not close the issue's formal-universe or deep-model gaps. It is not investment advice or a trading-performance claim.
+This is a reproducible logistic-baseline transfer pilot for Issue #24. It completes the evaluator and records US/Taiwan within-market and cross-market results, but the issue's formal-universe and deep-model parts are still open. It doesn't measure trading returns, so please don't trade on it.
 
 ## Design
 

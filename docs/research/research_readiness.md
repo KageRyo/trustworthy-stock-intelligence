@@ -1,6 +1,6 @@
 # Research Readiness and Data Boundaries
 
-This document sets the evidence boundary for research Issues #21, #23, and #29, including deferred work. It prevents an incomplete pilot, a current constituent list, or a different vendor snapshot from being presented as a like-for-like benchmark. It is project guidance, not legal advice.
+This document sets the evidence boundary for research Issues #21, #23, and #29, including deferred work. It prevents an incomplete pilot, a current constituent list, or a different vendor snapshot from being presented as a like-for-like benchmark. These are this project's own rules. For a legal question, ask a lawyer.
 
 ## Issue #21: Deep Model Benchmark
 

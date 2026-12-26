@@ -422,7 +422,7 @@ export const translations = {
       warningLevel: "Warning Level"
     },
     attributionNote:
-      "These are model-specific standardized log-odds contributions, not causal explanations or investment advice.",
+      "These are standardized log-odds contributions. They show what moved this model's score, but they can't tell you why the stock moved or whether to buy or sell.",
     reasonCodes: {
       probability_above_alert_threshold: {
         title: "Risk probability above alert threshold",
@@ -744,7 +744,7 @@ export const translations = {
       uncertainty: "不確定性",
       warningLevel: "警示等級"
     },
-    attributionNote: "這些是模型特定的標準化 log-odds 貢獻，不是因果解釋，也不是投資建議。",
+    attributionNote: "這些是標準化的 log-odds 貢獻，看得出是什麼影響了模型的分數，但看不出股價為什麼會動，也別拿來決定買賣。",
     reasonCodes: {
       probability_above_alert_threshold: {
         title: "風險機率高於警示門檻",

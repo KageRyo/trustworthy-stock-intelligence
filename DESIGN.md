@@ -9,7 +9,7 @@ Each section says what the code does **today** and gives the **rule** for new wo
 1. **Show risk and trust as two separate answers.** Risk is how likely a drawdown is. Trust is how far to rely on that number. They are computed independently ([ADR 0002](docs/decisions/0002-trust-independent-of-risk.md)), so the screen must not suggest that one causes the other.
 1. **`abstain` is a valid result.** It means the system chose not to give a confident warning. It is not a failure, and the user did nothing wrong.
 1. **Keep limits in view.** Data date, freshness, uncertainty, and limitations belong next to the result.
-1. **Do not push toward a trade.** No buy or sell wording, no rising or falling price colors, no celebration of a low-risk result. This is not investment advice.
+1. **Do not push toward a trade.** No buy or sell wording, no rising or falling price colors, no celebration of a low-risk result. Buying or selling is the reader's decision.
 
 ## Color
 

@@ -1,6 +1,6 @@
 # Experiment 008: Purged Model-Family Comparison
 
-This report compares baseline model families under the same leakage-aware protocol. It is reproducible pilot evidence, not investment advice or a trading-performance claim.
+This report compares baseline model families under the same leakage-aware protocol. This is a reproducible pilot study. It doesn't measure trading returns, so please don't trade on it.
 
 ## Protocol
 

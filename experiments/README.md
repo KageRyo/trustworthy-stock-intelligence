@@ -2,7 +2,7 @@
 
 Each experiment directory holds a `README.md` report and, for reproducible runs, a `run_manifest.json` with input and output hashes. Small aggregate outputs are committed under `runs/`; raw provider data and large prediction files stay outside Git.
 
-Reports are research evidence for this pilot, not investment advice or trading-performance claims.
+These are pilot studies. They don't measure trading returns, so please don't trade on them.
 
 ## How to read this index
 
