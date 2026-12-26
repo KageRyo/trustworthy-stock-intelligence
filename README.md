@@ -15,12 +15,16 @@ Every result comes from a PostgreSQL-backed, schema-first pipeline that you can 
 
 > **Not investment advice.** This is an operational prototype and a public portfolio project for trustworthy ML. It does not trade, recommend positions, or predict prices, and its pilot evidence is not externally validated.
 
-![Stock risk dashboard in English, showing calibrated risk, trust, freshness, and threshold policy for PANW](docs/assets/dashboard-en.png)
+![Stock risk dashboard in English with sample data for ticker 2330. The calibrated risk is 22%, the level is watch, the trust score is 92%, and the data is fresh.](docs/assets/dashboard-en.png)
+
+*Sample data, not a real prediction. The numbers are made up to show a normal result.*
 
 <details>
 <summary>正體中文介面</summary>
 
-![正體中文股票風險儀表板，顯示 2330 的校準後風險、信任、資料新鮮度與門檻策略](docs/assets/dashboard-zh-hant.png)
+![正體中文股票風險儀表板，畫面為 2330 的範例資料：校準後風險 22%，等級為「觀察」，信任分數 92%，資料新鮮。](docs/assets/dashboard-zh-hant.png)
+
+*畫面為範例資料，不是真實預測。數字是為了示範正常結果而編的。*
 
 </details>
 
@@ -118,6 +122,7 @@ The Go API, dashboard, and PostgreSQL schema are not part of the wheel; see the 
 | See why the system is built this way       | [Decision records](docs/decisions/README.md)                                                 |
 | Read the evidence                          | [Experiment index](experiments/README.md)                                                    |
 | Use the dashboard                          | [User guide](docs/guides/user_guide.md)                                                      |
+| Change how the dashboard looks             | [Dashboard design](DESIGN.md)                                                                |
 | Develop, test, and release                 | [Development guide](docs/guides/development.md), [release checklist](docs/guides/release.md) |
 | Check data and model licensing             | [Data and model licenses](docs/concepts/data_and_model_licenses.md)                          |
 | See what is planned                        | [Roadmap](docs/roadmap.md)                                                                   |
