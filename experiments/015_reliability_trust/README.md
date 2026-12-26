@@ -4,7 +4,7 @@
 
 Before this experiment, serving computed `uncertainty = binary_entropy(p)` and `trust = p * (1 - 0.5 * uncertainty)`. Both were functions of the calibrated risk probability `p` alone, so trust correlated 0.99 with risk. The trust score repeated the risk score, and the trust gate acted as a hidden second probability threshold.
 
-This experiment tests replacements that do not depend on `p`, and checks whether they identify predictions that are less reliable. It is pilot research evidence, not investment advice or a trading-performance claim.
+This experiment tests replacements that do not depend on `p`, and checks whether they identify predictions that are less reliable. This is a pilot study. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Signals
 

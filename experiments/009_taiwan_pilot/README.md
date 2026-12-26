@@ -2,7 +2,7 @@
 
 ## Status
 
-This is a reproducible, six-ticker Taiwan pilot and a partial implementation of Issue #23. It is not a full Taiwan-universe study, formal external validation, investment advice, or a trading-performance claim.
+This is a reproducible pilot on six Taiwan tickers, and it covers part of Issue #23. Six tickers can't stand in for the whole Taiwan market, and the results haven't been formally validated on outside data. The study doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Dataset snapshot
 

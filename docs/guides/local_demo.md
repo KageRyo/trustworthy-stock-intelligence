@@ -10,7 +10,7 @@ Provider APIs
 -> TypeScript Stock Dashboard
 ```
 
-The demo is not investment advice and does not run live trading.
+The demo never places trades. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Prerequisites
 

@@ -26,4 +26,4 @@ Clients can read the newest events through:
 GET /api/v1/analysis/{ticker}/transitions?limit=90
 ```
 
-The response is `warning_transition.v1`; it is a timeline of model state changes, not investment advice or an automated trading signal.
+The response is `warning_transition.v1`; it is a timeline of how the model's state changed. Please don't connect it to automatic trading. Results are for reference only. Investing always carries risk, and you can make money or lose it.

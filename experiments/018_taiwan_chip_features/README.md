@@ -4,7 +4,7 @@
 
 Taiwan market commentary leans heavily on "chip" data: daily net buying by the three institutional investor groups (foreign investors, investment trusts, and dealers) and margin and short balances. TWSE publishes both for every listed stock after each close. Do they improve five-day drawdown-risk discrimination beyond the served `technical_range` feature set from Experiment 017?
 
-It is pilot research evidence, not investment advice or a trading-performance claim.
+This is a pilot study. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Data
 

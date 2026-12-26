@@ -121,7 +121,7 @@ function analysisPayload(ticker = "2330") {
         method: "standardized_logit_v1"
       }
     ],
-    limitations: ["This is a drawdown-risk warning signal, not investment advice."]
+    limitations: ["This signal only warns about drawdown risk. Results are for reference only. Investing always carries risk, and you can make money or lose it."]
   };
 }
 

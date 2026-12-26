@@ -12,7 +12,7 @@ This experiment asks three questions on the current feature set:
 1. Does a longer training window help either model family?
 1. Does the served expanding window perform like the 252-date window that earlier experiments measured?
 
-It is pilot research evidence, not investment advice or a trading-performance claim.
+This is a pilot study. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Protocol
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Reproducible pilot evidence. This is not formal external validation and is not investment advice.
+This is a reproducible pilot study. It hasn't been formally validated on outside data. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 This experiment replaces the earlier unpurged preliminary table in Experiment 002 as the current calibration evidence. The historical table remains useful for provenance, but its fold boundaries did not exclude the label horizon.
 
