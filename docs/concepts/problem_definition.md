@@ -2,7 +2,7 @@
 
 ## Positioning
 
-Trustworthy Stock Intelligence is a research-oriented framework for stock risk early-warning. It is not a stock recommendation system, an automated trading bot, or an exact price prediction system.
+Trustworthy Stock Intelligence is a research framework for early warning of stock risk. It does not recommend stocks, trade, or predict prices.
 
 The project studies how to produce reliable warnings for future risk events under high market noise, non-stationarity, imperfect model confidence, and class imbalance.
 
@@ -45,7 +45,7 @@ RQ3: Can uncertainty-aware selective prediction reduce false alerts while mainta
 
 ## Trustworthy Warning Objective
 
-The expected output is not only a class label. A trustworthy warning should include:
+A trustworthy warning includes more than a class label:
 
 ```text
 risk probability

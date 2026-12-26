@@ -27,7 +27,7 @@ PYTHONPATH=src python -m scripts.capture_taiwan_universe \
   --manifest-output /secure/tsi/taiwan-current-manifest.json
 ```
 
-## What This Does Not Establish
+## Limitations
 
 - Current membership is not point-in-time membership. It cannot infer prior removals, delistings, suspensions, or historical information availability.
 - This catalogue alone does not provide a legally cleared OHLCV history or a complete historical research universe.

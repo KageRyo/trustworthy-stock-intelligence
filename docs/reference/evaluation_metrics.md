@@ -88,7 +88,7 @@ lower false alert rate
 lower selective risk
 ```
 
-This tradeoff should be measured explicitly rather than hidden.
+Measure this tradeoff explicitly.
 
 ## Alert Levels
 

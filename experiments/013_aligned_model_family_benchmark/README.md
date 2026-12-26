@@ -28,5 +28,5 @@ Private prediction and per-fold audit outputs are reproducible with the commands
 
 - The S&P 100 constituent list is current, not point-in-time, so the pilot has survivorship bias. Issue #29 remains open pending a legally usable historical membership source and a paired re-run.
 - Yahoo Finance/yfinance is a pilot provider; raw data and predictions are not redistributed in this repository.
-- This tests fixed configurations only. It does not prove a general ranking of all tree or deep architectures.
-- High FDR is a safety limitation. The results must not be used as an automated trading policy or presented as investment guidance.
+- Only fixed configurations were tested, so other tree or deep architectures may rank differently.
+- FDR is high, so do not use these results for automated trading or investment decisions.

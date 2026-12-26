@@ -30,7 +30,7 @@ The current temporal model uses sequence lookback windows and therefore does not
 
 - The benchmark uses the current-universe S&P 100 snapshot and inherits survivorship bias.
 - Tree hyperparameters are fixed before the test windows; no test data are used for selection.
-- Results are pilot evidence and do not establish trading performance or investment advice.
+- These are pilot results. Trading performance was not tested.
 
 ## Reproduce
 
@@ -65,4 +65,4 @@ logistic_vs_hist_gradient_boosting_calibrated.json SHA-256:
 1e825fbb975c585b2d994ff3582a8e3bc7737fe778282cfbd13c89a3e47c45ab
 ```
 
-The current temporal/deep model is deliberately not presented as an identical sample-key comparison: sequence lookback removes or shifts row-level samples. Aligning its output to this protocol is a separate research task.
+The current temporal/deep model cannot be compared on identical sample keys, because sequence lookback removes or shifts row-level samples. Aligning its output to this protocol is a separate research task.

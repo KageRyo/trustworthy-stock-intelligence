@@ -43,14 +43,14 @@ Values are mean metrics across the 39 test folds. `calibrated` uses the calibrat
 | Random forest (100 trees)             |         0.5098 |            0.0924 |           0.0718 |         0.0635 |   0.0967 |       0.3655 |    0.9219 |
 | HistGradientBoosting (100 iterations) |         0.5101 |            0.1016 |           0.0718 |         0.0636 |   0.1066 |       0.3850 |    0.9221 |
 
-The positive-label rate across test folds was `0.0736`. The calibrated probability at 0.5 produced no positive predictions in these folds; this is a useful warning about rare-event calibration, not evidence that the model is safe or accurate. The tuned results retain high false-discovery rates and must not be presented as actionable alerts.
+The positive-label rate across test folds was `0.0736`. The calibrated probability at 0.5 produced no positive predictions in these folds, which points to a rare-event calibration problem. The tuned results still have high false-discovery rates, so they are not reliable enough to act on.
 
 ## Limitations and rights boundary
 
 - Six current TWSE symbols are a convenience sample, not the Taiwan universe. There is no point-in-time constituent history, delisting treatment, sector or liquidity coverage claim, and no TPEx listed/emerging symbol in this run.
 - The run uses a current vendor-adjusted snapshot and therefore cannot answer a formal historical Taiwan index-membership question. The point-in-time membership framework is tracked separately in Issue #29.
 - Yahoo Finance data is suitable here only for pipeline validation. TWSE/TPEx terms and any formal vendor license must be reviewed before redistribution, publication, or commercial use; see [`docs/concepts/data_and_model_licenses.md`](../../docs/concepts/data_and_model_licenses.md).
-- The aggregate table has no multiple-comparison correction or external confidence interval. It does not establish cross-market transfer, deep-model parity, profitability, or investment advice.
+- The aggregate table has no multiple-comparison correction or external confidence interval. Cross-market transfer, deep models, and profitability were not tested in this run.
 
 ## Reproduce
 

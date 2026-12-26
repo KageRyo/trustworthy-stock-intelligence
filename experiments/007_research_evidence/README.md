@@ -104,7 +104,7 @@ The committed [`paired_bootstrap_raw_vs_calibrated.json`](runs/sp100_logistic_pl
 | ECE    | 0.3736 [0.3607, 0.3868] |  0.0546 [0.0381, 0.0743] |        -0.3190 [-0.3394, -0.2933] |
 | F1     | 0.2101 [0.1798, 0.2439] |  0.0030 [0.0004, 0.0062] |        -0.2071 [-0.2418, -0.1777] |
 
-The interval is a fold-level uncertainty summary, not a claim that the model is stable across future regimes. It uses seed `42`, 4,000 resamples, and no multiple-comparison correction.
+The interval summarizes uncertainty across folds. Stability in future regimes was not tested. It uses seed `42`, 4,000 resamples, and no multiple-comparison correction.
 
 ### Calibration Drift Gate
 

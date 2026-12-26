@@ -103,6 +103,6 @@ The published [comparison](runs/comparison.json) is the existing typed aggregate
 
 ## Deferred formal-benchmark acceptance evidence
 
-A reviewed historical constituent archive with actual effective dates, defensible historical security identities, inactive/delisted OHLCV coverage and the corresponding bounded paired benchmark is still required. Weekly observations, successful schema validation and source-local data coverage do not establish that evidence.
+A reviewed historical constituent archive with actual effective dates, defensible historical security identities, inactive/delisted OHLCV coverage and the corresponding bounded paired benchmark is still required. Weekly observations, successful schema validation and source-local data coverage do not replace it.
 
 The existing preparation pipeline filters membership before rolling features and future labels. Consequently, some entry warm-up rows and exit-boundary label windows are censored. Prices are provider-as-retrieved adjusted data rather than bitemporal quotes. These limitations, mixed retrieval dates and the small fold count prevent stronger historical-performance claims. No production inference result was changed or promoted from this pilot.
