@@ -165,7 +165,7 @@ Age is measured from that instant. A query made before the close on the same dat
 | `direction`    | string         | `positive`, `negative`, or `neutral` relative to drawdown-risk log-odds. |
 | `method`       | string         | Versioned attribution method identifier.                                 |
 
-The current logistic baseline emits `standardized_logit_v1`: the fitted positive-class coefficient multiplied by the imputed and standardized feature value. It shows what moved the model's score. It can't tell you why the stock moved or whether to buy or sell. Tree and deep model attribution methods remain separate because their stability and semantics differ.
+The current logistic baseline emits `standardized_logit_v1`: the fitted positive-class coefficient multiplied by the imputed and standardized feature value. It shows what moved the model's score. It can't tell you why the stock moved. Results are for reference only. Investing always carries risk, and you can make money or lose it. Tree and deep model attribution methods remain separate because their stability and semantics differ.
 
 ## Error Schema
 

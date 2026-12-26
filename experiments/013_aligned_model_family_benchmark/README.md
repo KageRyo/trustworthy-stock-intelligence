@@ -2,7 +2,7 @@
 
 ## Result
 
-This experiment completes the current-universe pilot comparison requested by Issue #21. Logistic regression, Random Forest, HistGradientBoosting, and the Temporal Transformer were evaluated on exactly the same 39 purged walk-forward folds and 241,634 test samples. This is a pilot study. It doesn't measure trading returns, so please don't trade on it.
+This experiment completes the current-universe pilot comparison requested by Issue #21. Logistic regression, Random Forest, HistGradientBoosting, and the Temporal Transformer were evaluated on exactly the same 39 purged walk-forward folds and 241,634 test samples. This is a pilot study. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 | Model                                 | Cal. AUC | Cal. PR-AUC | Cal. Brier | Cal. ECE | Tuned precision | Tuned recall | Tuned F1 | Tuned FPR | Tuned FDR | Alert coverage |
 | ------------------------------------- | -------: | ----------: | ---------: | -------: | --------------: | -----------: | -------: | --------: | --------: | -------------: |

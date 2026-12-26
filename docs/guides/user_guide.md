@@ -89,7 +89,7 @@ Provider payloads are parsed through explicit schemas before being normalized in
 
 ## Limitations
 
-- The output only warns you about risk. Whether to buy or sell is your decision.
+- The output only warns you about risk. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 - Provider coverage is not the same as complete market coverage.
 - Five-minute ingestion supports freshness, but a model trained on daily labels remains a daily warning model until intraday training is implemented.
 - `abstain` is a valid result when the system has data but cannot make a trustworthy calibrated decision.

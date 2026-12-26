@@ -67,6 +67,6 @@ tsi evaluate predictions.csv \
 
 ## Scope and limitations
 
-Use this package to build trustworthy-ML pipelines and rerun pilot studies. It scores risk but doesn't predict prices or place trades, and the pilot results haven't been validated on outside data, so please don't trade on them. Labels use future observations on purpose, so each experiment has to handle its own time splits, calibration, data sources, provider terms, and survivorship bias.
+Use this package to build trustworthy-ML pipelines and rerun pilot studies. It scores risk but doesn't predict prices or place trades, and the pilot results haven't been validated on outside data. Results are for reference only. Investing always carries risk, and you can make money or lose it. Labels use future observations on purpose, so each experiment has to handle its own time splits, calibration, data sources, provider terms, and survivorship bias.
 
 See the [package guide](https://github.com/KageRyo/trustworthy-stock-intelligence/blob/main/docs/python-package.md) for the full API boundary, extras, local checks, and release process. See the [main README](https://github.com/KageRyo/trustworthy-stock-intelligence#readme) for the complete operational prototype.

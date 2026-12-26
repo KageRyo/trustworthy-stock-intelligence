@@ -10,7 +10,7 @@ Provider APIs
 -> TypeScript Stock Dashboard
 ```
 
-The demo never places trades. Please don't use its numbers to pick stocks.
+The demo never places trades. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Prerequisites
 

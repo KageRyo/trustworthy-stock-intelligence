@@ -329,7 +329,7 @@ func humanizeReasonCode(code string) string {
 
 func analysisLimitations() []string {
 	return []string{
-		"This is a drawdown-risk warning signal, not investment advice.",
+		"This signal only warns about drawdown risk. Results are for reference only. Investing always carries risk, and you can make money or lose it.",
 		"When a ticker is missing, the API can trigger a configured on-demand market-data and prediction command before responding.",
 		"Outputs depend on the supplied OHLCV data, model bundle, calibration, and thresholds.",
 	}

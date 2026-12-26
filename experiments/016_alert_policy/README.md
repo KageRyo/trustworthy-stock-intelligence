@@ -10,7 +10,7 @@ This experiment compares threshold policies that are chosen on the calibration w
 - `target_precision:<p>`: the lowest threshold whose calibration precision reaches `p` with at least 20 alerts. This maximizes recall at that precision.
 - `alert_rate:<r>`: the lowest threshold whose calibration alert rate is at most `r`. This caps alert volume.
 
-This is a pilot study. It doesn't measure trading returns, so please don't trade on it.
+This is a pilot study. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 ## Protocol
 

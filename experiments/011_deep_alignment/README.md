@@ -2,7 +2,7 @@
 
 ## Result
 
-This full 39-fold CUDA run completes the deep-model comparison portion of Issue #21 for the current S&P 100 pilot. The run is reproducible. It doesn't measure trading returns, so please don't trade on it.
+This full 39-fold CUDA run completes the deep-model comparison portion of Issue #21 for the current S&P 100 pilot. The run is reproducible. It doesn't measure trading returns. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
 The fail-closed audit matched the protocol, raw-input SHA-256, membership state, all folds, and every `fold_id | ticker | date | risk_label` sample key. It compared 241,634 shared test rows. The private prediction and per-fold audit artifacts are not committed; the public-safe run details are in [`run_manifest.json`](run_manifest.json).
 
