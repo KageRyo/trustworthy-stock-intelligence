@@ -19,6 +19,10 @@ Start here to find the right document. Documents are grouped by what the reader 
 
 The [model card](model_card.md) describes the model served today: task, data, label, features, training and serving steps, performance, explanations, and limitations.
 
+## Dashboard design
+
+The [dashboard design guide](../DESIGN.md) covers colors, type, components, charts, wording, and accessibility rules for the TypeScript dashboard, and lists its known gaps.
+
 ## Guides
 
 | Document                                       | Purpose                                                                |
