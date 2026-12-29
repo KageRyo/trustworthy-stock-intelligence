@@ -28,6 +28,7 @@ def refresh_setup(tmp_path, monkeypatch):
         failed_batches=[],
     )
     calls = []
+    monkeypatch.setattr(daily, "require_database", lambda url: None)
     monkeypatch.setattr(daily, "download_ticker_frame", lambda **kw: result)
     monkeypatch.setattr(daily, "write_download_to_postgres", lambda *a, **kw: calls.append("bars"))
     monkeypatch.setattr(daily, "read_market_bars_from_postgres", lambda url, ticker, **kw:
@@ -75,6 +76,75 @@ def test_db_failure_retains_previous_model_and_records_safe_error(refresh_setup,
     assert failed.stage == "persist_predictions"
     assert failed.error_type == "RuntimeError"
     assert "never-log-this" not in failed.model_dump_json()
+
+
+def _latest_report(config):
+    path = daily.latest_report_path(config.runs_root, config.market)
+    return daily.DailyRefreshReport.model_validate_json(path.read_text())
+
+
+def test_unreachable_database_is_reported_before_any_download(refresh_setup, monkeypatch):
+    config, _, calls = refresh_setup
+    published = daily.refresh_daily(config, "postgresql://unused", now=NOW)
+    calls.clear()
+
+    def unreachable(url):
+        raise daily.DatabaseUnavailableError("PostgreSQL at localhost:1 does not accept connections")
+
+    monkeypatch.setattr(daily, "require_database", unreachable)
+    monkeypatch.setattr(daily, "download_ticker_frame", lambda **kw: calls.append("download"))
+    for _ in range(config.keep_runs + 1):
+        with pytest.raises(daily.DatabaseUnavailableError):
+            daily.refresh_daily(config, "postgresql://unused", now=NOW)
+
+    assert calls == []
+    latest = _latest_report(config)
+    assert (latest.status, latest.stage) == ("failed", "connect_database")
+    assert "does not accept connections" in latest.error_message
+    assert latest.finished_at is not None
+    # A long outage must not push real runs out of the retention window.
+    assert (config.runs_root / published.run_id / "status.json").exists()
+
+
+def test_latest_report_follows_every_outcome_and_names_the_problem(refresh_setup):
+    config, result, _ = refresh_setup
+    published = daily.refresh_daily(config, "postgresql://unused", now=NOW)
+    assert _latest_report(config) == published
+    result.failed_batches.append(["5240.TWO"])
+
+    with pytest.raises(ValueError):
+        daily.refresh_daily(config, "postgresql://unused", now=NOW)
+
+    latest = _latest_report(config)
+    assert latest.status == "failed"
+    assert "5240.TWO" in latest.error_message
+
+
+def test_refresh_command_explains_an_unreachable_database(refresh_setup, monkeypatch, capsys):
+    from scripts import refresh_daily_models
+    from tsi.data import postgres
+
+    config, _, _ = refresh_setup
+
+    def refuse(url, **options):
+        raise OSError("connection to user=tsi password=never-log-this failed")
+
+    monkeypatch.setattr(postgres, "connect_database", refuse)
+    monkeypatch.setattr(daily, "require_database", postgres.require_database)
+    monkeypatch.setenv("TSI_DATABASE_URL", "postgresql://tsi:never-log-this@db.example:5439/tsi")
+    monkeypatch.setattr("sys.argv", [
+        "refresh_daily_models", "--market", "taiwan", "--seed-input", str(config.seed_input),
+        "--runs-root", str(config.runs_root), "--bundle-root", str(config.bundle_root),
+    ])
+
+    with pytest.raises(SystemExit) as stopped:
+        refresh_daily_models.main()
+
+    message = capsys.readouterr().err
+    assert stopped.value.code == 1  # systemd retries 1 and gives up on 65
+    assert "taiwan" in message and "Docker" in message
+    assert str(daily.latest_report_path(config.runs_root, "taiwan")) in message
+    assert "never-log-this" not in message + _latest_report(config).model_dump_json()
 
 
 @pytest.mark.parametrize("problem", ["missing", "stale", "invalid", "future"])
@@ -245,7 +315,7 @@ def test_failed_refresh_keeps_the_run_of_the_active_bundle(refresh_setup):
     with pytest.raises(ValueError):
         daily.refresh_daily(config, "postgresql://unused", now=NOW.replace(day=2))
 
-    remaining = sorted(path.name for path in config.runs_root.iterdir())
+    remaining = sorted(path.name for path in config.runs_root.iterdir() if path.is_dir())
     assert len(remaining) == 2
     assert active.run_id in remaining
     failed = _saved_report(config, remaining[1])

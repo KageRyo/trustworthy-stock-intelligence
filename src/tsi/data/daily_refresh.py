@@ -6,7 +6,7 @@ repository checkout on Linux or WSL, not from the installed package alone.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -22,8 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from tsi.data.csv import file_sha256, read_ohlcv_csv
 from tsi.data.download import DownloadFrameResult, download_ticker_frame, is_taiwan_local_ticker
 from tsi.data.postgres import (
+    DatabaseUnavailableError,
     read_market_bars_from_postgres,
     read_prediction_batch_id,
+    require_database,
     write_download_to_postgres,
     write_prediction_batch_to_postgres,
 )
@@ -34,6 +36,14 @@ from tsi.serving.schema import PredictionBatch
 
 Market = Literal["us", "taiwan"]
 RUN_ID_PATTERN = r"daily_(us|taiwan)_[0-9]{8}T[0-9]{6}_[a-f0-9]{12}"
+
+
+class DailyRefreshError(ValueError):
+    """A check in this module refused the refresh; the message is safe to log and store."""
+
+
+class RefreshBusyError(RuntimeError):
+    """Another process holds this market's refresh lock."""
 
 
 class DailyRefreshConfig(BaseModel):
@@ -68,6 +78,7 @@ class DailyRefreshReport(BaseModel):
     provider_price_repair: bool = False
     official_close_corrections: list[OfficialCloseCorrection] = Field(default_factory=list)
     error_type: str | None = None
+    error_message: str | None = None
     excluded_persisted_bars: int = Field(default=0, ge=0)
     pruned_runs: list[str] = Field(default_factory=list)
     retention_error_type: str | None = None
@@ -89,7 +100,7 @@ def refresh_lock(root: Path, market: Market) -> Iterator[None]:
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError(f"Daily refresh for {market} is already running") from exc
+            raise RefreshBusyError(f"Daily refresh for {market} is already running") from exc
         try:
             yield
         finally:
@@ -110,10 +121,34 @@ def _training_cli():
     return parse_args, run_prediction
 
 
+def latest_report_path(runs_root: Path, market: Market) -> Path:
+    """The report of the market's most recent attempt, whatever its outcome."""
+    return runs_root / f"latest_{market}.json"
+
+
 def _save_report(report: DailyRefreshReport, run_dir: Path) -> None:
-    temporary = run_dir / ".status.tmp"
+    _write_report(report, run_dir / "status.json")
+    _write_report(report, latest_report_path(run_dir.parent, report.market))
+
+
+def _write_report(report: DailyRefreshReport, path: Path) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
     temporary.write_text(report.model_dump_json(indent=2), encoding="utf-8")
-    temporary.replace(run_dir / "status.json")
+    temporary.replace(path)
+
+
+def _record_error(report: DailyRefreshReport, exc: Exception) -> None:
+    """Keep the type always, and the message only when this repository wrote it."""
+    report.error_type = type(exc).__name__
+    if isinstance(exc, (DailyRefreshError, DatabaseUnavailableError)):
+        report.error_message = str(exc)
+    report.finished_at = datetime.now(UTC)
+
+
+def _names(symbols: Iterable[str]) -> str:
+    names = [str(symbol) for symbol in symbols]
+    rest = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    return ", ".join(names[:5]) + rest
 
 
 def _validate_frame(
@@ -126,15 +161,16 @@ def _validate_frame(
     )
     (run_dir / f"{name}_quality.json").write_text(audit.model_dump_json(indent=2))
     if audit.fail_closed or audit.missing_tickers:
-        raise ValueError("Daily data quality or universe coverage check failed")
+        raise DailyRefreshError("Daily data quality or universe coverage check failed")
     if set(frame.ticker.astype(str)) != set(tickers):
-        raise ValueError("Daily snapshot ticker coverage mismatch")
+        raise DailyRefreshError("Daily snapshot ticker coverage mismatch")
     dates = pd.to_datetime(frame.date, utc=True)
     if dates.isna().any() or (dates.dt.date >= end).any():
-        raise ValueError("Daily snapshot contains incomplete or future sessions")
+        raise DailyRefreshError("Daily snapshot contains incomplete or future sessions")
     latest = dates.groupby(frame.ticker).max()
-    if (latest.dt.date < (now.date() - timedelta(days=config.max_age_days))).any():
-        raise ValueError("Daily snapshot contains stale tickers")
+    stale = latest[latest.dt.date < (now.date() - timedelta(days=config.max_age_days))]
+    if not stale.empty:
+        raise DailyRefreshError(f"Daily snapshot contains stale tickers: {_names(stale.index)}")
     return audit.status
 
 
@@ -143,24 +179,26 @@ def refresh_daily(
 ) -> DailyRefreshReport:
     """Validate, persist, train and publish a daily model; retain active model on failure."""
     if not database_url.strip():
-        raise ValueError("A database URL is required")
+        raise DailyRefreshError("A database URL is required")
     _training_cli()
     now = now or datetime.now(UTC)
     if now.tzinfo is None:
-        raise ValueError("now must be timezone aware")
+        raise DailyRefreshError("now must be timezone aware")
+    run_id = f"daily_{config.market}_{now:%Y%m%dT%H%M%S}_{uuid4().hex[:12]}"
+    report = DailyRefreshReport(
+        run_id=run_id, market=config.market, started_at=now, provider_price_repair=True,
+    )
     with refresh_lock(config.bundle_root, config.market):
+        _require_database(config, database_url, report)
         recovered = _recover_pending(config, database_url)
         if recovered is not None and (
             completed_daily_end(config.market, recovered.started_at)
             >= completed_daily_end(config.market, now)
         ):
             return recovered
-        run_id = f"daily_{config.market}_{now:%Y%m%dT%H%M%S}_{uuid4().hex[:12]}"
         run_dir = config.runs_root.resolve() / run_id
         run_dir.mkdir(parents=True)
-        report = DailyRefreshReport(
-            run_id=run_id, market=config.market, started_at=now, provider_price_repair=True,
-        )
+        report.stage = "download"
         _save_report(report, run_dir)
         try:
             _refresh(config, database_url, now, run_dir, report)
@@ -168,8 +206,7 @@ def refresh_daily(
             report.status = (
                 "publication_pending" if report.stage == "publish_bundle" else "failed"
             )
-            report.error_type = type(exc).__name__
-            report.finished_at = datetime.now(UTC)
+            _record_error(report, exc)
             _apply_retention(config, report)
             _save_report(report, run_dir)
             raise
@@ -180,6 +217,25 @@ def refresh_daily(
         _apply_retention(config, report)
         _save_report(report, run_dir)
         return report
+
+
+def _require_database(
+    config: DailyRefreshConfig, database_url: str, report: DailyRefreshReport,
+) -> None:
+    """Stop before the provider download when PostgreSQL is down, and leave a report.
+
+    No run directory is created: retries during a long outage would otherwise push real runs out
+    of the retention window.
+    """
+    report.stage = "connect_database"
+    try:
+        require_database(database_url)
+    except Exception as exc:
+        report.status = "failed"
+        _record_error(report, exc)
+        config.runs_root.mkdir(parents=True, exist_ok=True)
+        _write_report(report, latest_report_path(config.runs_root, config.market))
+        raise
 
 
 def stale_runs(config: DailyRefreshConfig, current_run_id: str) -> list[Path]:
@@ -235,9 +291,9 @@ def _refresh(
     seed = read_ohlcv_csv(config.seed_input)
     tickers = sorted(seed.ticker.unique().tolist())
     if len(tickers) < 2 or any(not t or t == "NAN" for t in tickers):
-        raise ValueError("A pooled model requires at least two valid ticker identifiers")
+        raise DailyRefreshError("A pooled model requires at least two valid ticker identifiers")
     if any(is_taiwan_local_ticker(t) != (config.market == "taiwan") for t in tickers):
-        raise ValueError("Seed universe contains ticker identifiers from another market")
+        raise DailyRefreshError("Seed universe contains ticker identifiers from another market")
     report.tickers = tickers
     end = completed_daily_end(config.market, now)
     result = download_ticker_frame(
@@ -257,7 +313,8 @@ def _refresh(
     report.stage = "validate_download"
     _save_report(report, run_dir)
     if result.failed_batches:
-        raise ValueError("Provider reported failed batches")
+        failed = [symbol for batch in result.failed_batches for symbol in batch]
+        raise DailyRefreshError(f"Provider returned no data for {_names(failed)}")
     report.quality_status = _validate_frame(
         result.ohlcv, tickers, config, end, now, run_dir, "download",
     )
@@ -291,14 +348,14 @@ def _refresh(
     bundle = load_serving_bundle(Path(f"{config.market}.json"), root=candidate_root)
     batch = PredictionBatch.model_validate_json(batch_path.read_text())
     if sorted(record.ticker for record in batch.records) != tickers:
-        raise ValueError("Prediction coverage mismatch")
+        raise DailyRefreshError("Prediction coverage mismatch")
     if bundle.feature_interval != "1d" or bundle.run_id != report.run_id:
-        raise ValueError("Candidate model metadata mismatch")
+        raise DailyRefreshError("Candidate model metadata mismatch")
     active_path = config.bundle_root / f"{config.market}.json"
     if active_path.exists():
         active = load_serving_bundle(Path(active_path.name), root=config.bundle_root)
         if _data_date(bundle) < _data_date(active):
-            raise ValueError("Candidate model would move data_as_of backwards")
+            raise DailyRefreshError("Candidate model would move data_as_of backwards")
     report.data_as_of = bundle.data_as_of
     pending = PendingPublication(run_id=report.run_id)
     temporary = config.bundle_root / f".{config.market}.pending.tmp"
@@ -328,7 +385,7 @@ def _stored_download(
         downloaded.ticker.astype(str), pd.to_datetime(downloaded.date, utc=True).dt.date,
     ])
     if not wanted.isin(keys).all():
-        raise ValueError("Persisted bars are missing rows from the validated download")
+        raise DailyRefreshError("Persisted bars are missing rows from the validated download")
     keep = keys.isin(wanted)
     return stored[keep].sort_values(["ticker", "date"]), int((~keep).sum())
 
@@ -361,19 +418,20 @@ def _recover_pending(
     run_dir = config.runs_root.resolve() / pending.run_id
     report = DailyRefreshReport.model_validate_json((run_dir / "status.json").read_text())
     if report.market != config.market or report.run_id != pending.run_id:
-        raise ValueError("Pending publication metadata mismatch")
+        raise DailyRefreshError("Pending publication metadata mismatch")
     bundle = load_serving_bundle(Path(f"{config.market}.json"), root=run_dir / "candidate")
     if bundle.run_id != pending.run_id:
-        raise ValueError("Pending bundle run mismatch")
+        raise DailyRefreshError("Pending bundle run mismatch")
     active_path = config.bundle_root / f"{config.market}.json"
     if active_path.exists():
         active = load_serving_bundle(Path(active_path.name), root=config.bundle_root)
         if _data_date(bundle) < _data_date(active):
-            raise ValueError("Pending publication would move data_as_of backwards")
+            raise DailyRefreshError("Pending publication would move data_as_of backwards")
     write_serving_bundle(bundle, Path(active_path.name), root=config.bundle_root)
     report.status = "published"
     report.stage = "publish_bundle"
     report.error_type = None
+    report.error_message = None
     report.bundle_sha256 = file_sha256(active_path)
     report.finished_at = datetime.now(UTC)
     _save_report(report, run_dir)

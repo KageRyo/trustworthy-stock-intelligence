@@ -5,7 +5,14 @@ import argparse
 import os
 from pathlib import Path
 
-from tsi.data.daily_refresh import DailyRefreshConfig, refresh_daily
+from tsi.data.daily_refresh import (
+    DailyRefreshConfig,
+    DailyRefreshError,
+    RefreshBusyError,
+    latest_report_path,
+    refresh_daily,
+)
+from tsi.data.postgres import DatabaseUnavailableError
 
 
 def main() -> None:
@@ -30,8 +37,14 @@ def main() -> None:
     try:
         report = refresh_daily(config, os.getenv("TSI_DATABASE_URL", ""))
     except Exception as exc:
-        # Third-party exceptions may contain DSNs. Durable reports carry the stage and type.
-        parser.exit(65 if isinstance(exc, ValueError) else 1, f"Daily refresh failed: {type(exc).__name__}; inspect run status.json\n")
+        # Third-party exceptions may contain DSNs, so only messages from this repository are shown.
+        known = isinstance(exc, (DailyRefreshError, DatabaseUnavailableError, RefreshBusyError))
+        reason = str(exc) if known else type(exc).__name__
+        parser.exit(
+            65 if isinstance(exc, ValueError) else 1,
+            f"Daily refresh for {args.market} failed: {reason}. The previous model stays active. "
+            f"Report: {latest_report_path(args.runs_root, args.market)}\n",
+        )
     print(report.model_dump_json(indent=2))
 
 
