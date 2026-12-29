@@ -1,0 +1,76 @@
+# Synthetic demo: made-up prices, real pipeline. Start it with `make demo`.
+# It has its own project name and keeps its database in memory, so it never touches the volume,
+# containers or .env settings of docker-compose.yml.
+name: tsi-demo
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tsi_demo
+      # Only reachable from this project's own network: no port is published.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP, because the server that runs the init scripts listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tsi_demo"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  seed:
+    build:
+      context: .
+      dockerfile: infra/demo/Dockerfile
+    image: tsi-demo-python
+    environment:
+      TSI_DEMO_DATABASE_URL: postgresql://postgres@postgres:5432/tsi_demo
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Answers searches for tickers outside the demo, which end as "insufficient history".
+  worker:
+    image: tsi-demo-python
+    command: ["python", "-m", "scripts.prediction_worker"]
+    environment:
+      TSI_DATABASE_URL: postgresql://postgres@postgres:5432/tsi_demo
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: services/api-gateway-go
+    environment:
+      TSI_DATABASE_URL: postgresql://postgres@postgres:5432/tsi_demo
+    ports:
+      - "127.0.0.1:${TSI_DEMO_API_PORT:-18090}:8080"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/readyz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  dashboard:
+    build:
+      context: frontend/stock-dashboard
+    environment:
+      TSI_DASHBOARD_API_BASE_URL: http://api:8080
+    ports:
+      - "127.0.0.1:${TSI_DEMO_DASHBOARD_PORT:-5180}:5175"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # Goes through the dashboard's proxy, so it also proves that the API is connected.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:5175/api/v1/status"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
