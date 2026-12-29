@@ -4,6 +4,7 @@ import {
   analysisTrustState,
   coverageStateForTicker,
   isPendingPredictionJob,
+  isSyntheticRun,
   providerStateForTicker
 } from "./dashboardState";
 import type { PredictionJob, ProviderHealthRecord, TickerAnalysis } from "./schemas";
@@ -147,4 +148,10 @@ describe("dashboard operational state helpers", () => {
     expect(isPendingPredictionJob(job("completed"))).toBe(false);
     expect(isPendingPredictionJob(null)).toBe(false);
   });
+});
+
+it("labels demo runs, and only demo runs, as synthetic", () => {
+  expect(isSyntheticRun("synthetic_demo_us_20261228")).toBe(true);
+  expect(isSyntheticRun("daily_us_20261228T231500_0123456789ab")).toBe(false);
+  expect(isSyntheticRun(undefined)).toBe(false);
 });

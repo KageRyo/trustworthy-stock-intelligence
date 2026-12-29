@@ -75,6 +75,7 @@ import {
   analysisTrustState,
   coverageStateForTicker,
   isPendingPredictionJob,
+  isSyntheticRun,
   providerStateForTicker,
   recordsForTicker
 } from "./lib/dashboardState";
@@ -520,6 +521,9 @@ export default function App() {
           </div>
         </header>
 
+        {isSyntheticRun(analysis?.run_id) || isSyntheticRun(status?.run_id) ? (
+          <NoticeBanner message={copy.notices.syntheticData} />
+        ) : null}
         {batchError ? <ErrorBanner message={batchError} /> : null}
         {watchlistError ? <ErrorBanner message={watchlistError} /> : null}
         {providerHealthError ? <NoticeBanner message={copy.errors.providerHealthUnavailable} /> : null}

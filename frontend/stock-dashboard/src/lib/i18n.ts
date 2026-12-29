@@ -142,6 +142,7 @@ export type DashboardCopy = {
   notices: {
     watchlistJoinNotRefreshed: (ticker: string) => string;
     predictionQueued: (ticker: string) => string;
+    syntheticData: string;
   };
   warningLevels: Record<WarningLevel, string>;
   warningSummaries: Record<WarningLevel, string>;
@@ -308,7 +309,9 @@ export const translations = {
       watchlistJoinNotRefreshed: (ticker: string) =>
         `${ticker} was analyzed, but the watchlist join has not refreshed yet.`,
       predictionQueued: (ticker: string) =>
-        `${ticker} is queued for analysis. This screen will update when the worker completes it.`
+        `${ticker} is queued for analysis. This screen will update when the worker completes it.`,
+      syntheticData:
+        "Synthetic demo data. The prices are made up and these tickers do not exist; the risk, trust, and reasons are what the model computed from those prices."
     },
     warningLevels: {
       alert: "Alert",
@@ -639,7 +642,9 @@ export const translations = {
       watchlistJoinNotRefreshed: (ticker: string) =>
         `${ticker} 已完成分析，但觀察清單關聯尚未更新。`,
       predictionQueued: (ticker: string) =>
-        `${ticker} 已排入分析佇列；工作完成後此畫面會自動更新。`
+        `${ticker} 已排入分析佇列；工作完成後此畫面會自動更新。`,
+      syntheticData:
+        "這是合成的示範資料。股價是編的，這些代號也不存在；風險、信任分數和原因則是模型用這些股價實際算出來的。"
     },
     warningLevels: {
       alert: "警示",
