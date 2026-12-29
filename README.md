@@ -54,6 +54,19 @@ Details, limitations, and reproduction steps are in the [model card](docs/model_
 
 ## Quick start
 
+### Demo with synthetic data
+
+Docker is the only requirement. The first start builds three images and takes a few minutes.
+
+```bash
+make demo                       # dashboard on http://localhost:5180
+make demo-down                  # remove it again
+```
+
+The prices are made up and the tickers do not exist, but the model, PostgreSQL, API and dashboard are the real ones. Search for `DEMO01` (alert), `DEMO03` (watch), `0001` (abstains because calibration drifted), `OLD01` (outdated data) or `NEW01` (too little history). The demo keeps its database in memory and does not use `.env` or the database below.
+
+### Real market data
+
 Requirements: Docker, [uv](https://docs.astral.sh/uv/), Go 1.27, and Node.js 22. [`mise`](https://mise.jdx.dev/) can install the pinned Go and Node versions.
 
 ```bash

@@ -10,10 +10,11 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 COPY pyproject.toml uv.lock README.pypi.md LICENSE ./
 COPY src ./src
-COPY scripts ./scripts
 
 RUN uv sync --locked --no-build --extra data --extra db \
     && useradd --create-home --uid 10001 tsi
+
+COPY scripts ./scripts
 
 USER tsi
 

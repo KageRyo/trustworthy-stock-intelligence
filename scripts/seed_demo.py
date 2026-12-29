@@ -34,8 +34,8 @@ UNIVERSES: dict[Market, list[str]] = {
     "us": [f"DEMO{number:02d}" for number in range(1, 11)],
     "taiwan": ["0001", "0002", "0003", "0004", "0005A", "0006A"],
 }
-STALE_TICKER = "DEMOOLD"
-SHORT_HISTORY_TICKER = "DEMONEW"
+STALE_TICKER = "OLD01"
+SHORT_HISTORY_TICKER = "NEW01"
 HISTORY_DAYS = 500
 TIMELINE_DAYS = 8
 
