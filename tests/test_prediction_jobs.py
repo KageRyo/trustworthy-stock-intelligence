@@ -297,3 +297,38 @@ def test_failure_classifier_maps_stable_codes() -> None:
     assert jobs.classify_prediction_failure(
         jobs.PredictionJobFailure("stale_data", "stale", retryable=False)
     ) == ("stale_data", False)
+
+
+def test_idle_worker_picks_up_a_job_whose_lease_expires_later(monkeypatch) -> None:
+    job = jobs._job_from_row(_row(status="running", attempt_count=1, worker_id="worker-a"))
+    assert job is not None
+    polls = 0
+    queued: list[jobs.PredictionJob] = []
+
+    def recover(*_args, **_kwargs) -> int:
+        # The dead worker's lease expires only after this worker has been idle for a while.
+        if polls == 2 and not queued:
+            queued.append(job)
+            return 1
+        return 0
+
+    def sleep(_seconds: float) -> None:
+        nonlocal polls
+        polls += 1
+        assert polls < 5, "the expired job was never recovered"
+
+    monkeypatch.setattr(jobs, "recover_stale_prediction_jobs", recover)
+    monkeypatch.setattr(
+        jobs, "claim_next_prediction_job", lambda *_args: queued[0] if queued else None,
+    )
+    monkeypatch.setattr(jobs, "complete_prediction_job", lambda *_args, **_kwargs: job)
+
+    summary = jobs.run_prediction_worker(
+        "postgresql://test",
+        "worker-b",
+        lambda _job: jobs.PredictionJobResult(result_run_id="run-1"),
+        max_jobs=1,
+        sleep_fn=sleep,
+    )
+
+    assert summary.completed_count == 1

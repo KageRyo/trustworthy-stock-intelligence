@@ -30,7 +30,7 @@ worker_error
 unknown
 ```
 
-Retryable failures return to `queued` until `max_attempts`; terminal failures become `failed` with the code and a bounded message. Startup recovery requeues expired worker leases, or marks exhausted leases failed.
+Retryable failures return to `queued` until `max_attempts`; terminal failures become `failed` with the code and a bounded message. The worker requeues expired leases, or marks exhausted ones failed, when it starts and whenever it finds no job to claim.
 
 Recovery is fail-closed: a running row whose `locked_at` is older than the configured lease is requeued only while its attempt budget remains; exhausted rows become terminal `worker_error`. The worker runs this recovery pass before claiming new work. This behavior is covered by typed queue tests, but deployment still needs a PostgreSQL smoke test that kills/restarts a worker and verifies no duplicate prediction batch is served.
 
