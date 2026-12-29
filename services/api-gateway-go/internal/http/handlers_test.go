@@ -343,6 +343,17 @@ func TestMetricsHandler(t *testing.T) {
 	if !strings.Contains(body, "tsi_api_warnings_loaded 1") {
 		t.Fatalf("metrics missing warnings loaded gauge: %s", body)
 	}
+	seen := map[string]bool{}
+	for _, line := range strings.Split(body, "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		series := line[:strings.LastIndex(line, " ")]
+		if seen[series] {
+			t.Errorf("series %s is reported twice", series)
+		}
+		seen[series] = true
+	}
 	if !strings.Contains(body, `tsi_api_batch_info{schema_version="v1",run_id="fixture_run",data_as_of="2026-06-08"} 1`) {
 		t.Fatalf("metrics missing batch info: %s", body)
 	}
@@ -1424,5 +1435,26 @@ func TestAnalysisBatchMetadataUsesRecordBatchWhenLoaded(t *testing.T) {
 					drift.Status, policy, tc.driftStatus, tc.policy)
 			}
 		})
+	}
+}
+
+type failingWatchlistStore struct{ fakeWatchlistStore }
+
+func (failingWatchlistStore) AddTicker(
+	context.Context, string, watchlist.AddTickerInput,
+) (watchlist.Ticker, error) {
+	return watchlist.Ticker{}, errors.New("ensure watchlist: connection refused")
+}
+
+func TestAddWatchlistTickerReportsStoreFailureAsServerError(t *testing.T) {
+	router := testRouterWithWatchlist(t, &failingWatchlistStore{})
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/watchlists/default/tickers",
+		strings.NewReader(`{"schema_version":"watchlist_add.v1","ticker":"NVDA"}`))
+	response := httptest.NewRecorder()
+
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusInternalServerError || strings.Contains(response.Body.String(), "invalid_ticker") {
+		t.Fatalf("got %d %s", response.Code, response.Body)
 	}
 }
