@@ -4,7 +4,9 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
+from scripts import schedule_market_ingestion
 from tsi.data.download import DownloadFrameResult, DownloadTicker, DownloadUnavailableError
 from tsi.data.provider_health import ProviderHealthSnapshot
 from tsi.data.scheduled_ingestion import (
@@ -158,3 +160,24 @@ def test_scheduler_uses_latest_bar_cursor_and_skips_current_ticker() -> None:
     assert summary.skipped_tickers == ["NVDA"]
     assert summary.succeeded_tickers == ["AAPL"]
     assert download_calls == ["AAPL"]
+
+
+@pytest.mark.parametrize(("status", "exit_code"), [("failed", 1), ("partial", None), ("success", None)])
+def test_one_off_run_exits_with_an_error_only_if_every_ticker_failed(
+    monkeypatch, capsys, status: str, exit_code: int | None,
+) -> None:
+    disabled = run_scheduled_ingestion_once(ScheduledIngestionConfig(enabled=False))
+    monkeypatch.setattr(
+        schedule_market_ingestion,
+        "run_scheduled_ingestion_once",
+        lambda *_args, **_kwargs: disabled.model_copy(update={"status": status}),
+    )
+    arguments = ["--enabled", "--once", "--database-url", "postgresql://test"]
+
+    if exit_code is None:
+        schedule_market_ingestion.main(arguments)
+    else:
+        with pytest.raises(SystemExit) as stopped:
+            schedule_market_ingestion.main(arguments)
+        assert stopped.value.code == exit_code
+    assert f'"status": "{status}"' in capsys.readouterr().out
