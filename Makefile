@@ -41,7 +41,14 @@ PREDICT_DB_ARGS ?= --write-db --database-url $(DATABASE_URL)
 PYTHON_SYNC_EXTRAS := --extra dev --extra data --extra db --extra dashboard --extra models --extra explainability --extra viz --extra notebooks
 
 .PHONY: python-sync python-sync-gpu docs-format docs-check download-tickers ingest-market-data ingest-watchlist-data predict-latest predict-latest-baseline model-bundles api dashboard stock-dashboard frontend-install frontend-build test-python test-go lint test-all
-.PHONY: local-services-install refresh-daily-us refresh-daily-taiwan
+.PHONY: local-services-install refresh-daily-us refresh-daily-taiwan demo demo-down
+
+demo:
+	docker compose -f docker-compose.demo.yml up --build --wait dashboard worker
+	@echo "Synthetic demo: http://localhost:$${TSI_DEMO_DASHBOARD_PORT:-5180}"
+
+demo-down:
+	docker compose -f docker-compose.demo.yml down --volumes
 
 local-services-install:
 	$(PYTHON) -m scripts.local_services install

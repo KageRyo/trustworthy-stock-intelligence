@@ -78,3 +78,8 @@ export function recordsForTicker(records: ProviderHealthRecord[], ticker?: strin
 export function isPendingPredictionJob(job: PredictionJob | null): boolean {
   return job?.status === "queued" || job?.status === "running";
 }
+
+// scripts/seed_demo.py gives every run it writes this prefix, so the label travels with the data.
+export function isSyntheticRun(runId: string | undefined): boolean {
+  return runId?.startsWith("synthetic_demo") ?? false;
+}

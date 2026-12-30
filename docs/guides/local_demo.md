@@ -12,6 +12,8 @@ Provider APIs
 
 The demo never places trades. Results are for reference only. Investing always carries risk, and you can make money or lose it.
 
+To look around without market data or a configured database, run `make demo` instead. It starts the same stack on synthetic prices at `http://localhost:5180`; set `TSI_DEMO_DASHBOARD_PORT` or `TSI_DEMO_API_PORT` (default `18090`) if a port is taken.
+
 ## Prerequisites
 
 Install Python, Go, frontend, and DB dependencies:
