@@ -1,6 +1,6 @@
 # TSI Go API Gateway
 
-Version: `0.11.5`
+Version: `0.11.6`
 
 REST API for serving trustworthy stock warning outputs and user-managed watchlists generated/stored by the Python ML core and PostgreSQL.
 
