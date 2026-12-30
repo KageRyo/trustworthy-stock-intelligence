@@ -511,7 +511,39 @@ def write_warning_transitions_to_postgres(
     return transitions
 
 
-def connect_database(database_url: str) -> Any:
+class DatabaseUnavailableError(RuntimeError):
+    """PostgreSQL cannot be used. The message never contains credentials."""
+
+
+def require_database(database_url: str) -> None:
+    """Fail within seconds, and say why, when PostgreSQL does not answer."""
+
+    if not database_url.strip():
+        raise DatabaseUnavailableError("TSI_DATABASE_URL is not set")
+    try:
+        with connect_database(database_url, connect_timeout=10) as connection:
+            connection.execute("SELECT 1")
+    except Exception as exc:
+        raise DatabaseUnavailableError(
+            f"PostgreSQL at {_database_address(database_url)} does not accept connections "
+            f"({type(exc).__name__}); check that Docker and the database container are running "
+            "and that TSI_DATABASE_URL is correct"
+        ) from None
+
+
+def _database_address(database_url: str) -> str:
+    """Host and port only, so that errors can name the server without credentials."""
+
+    try:
+        from psycopg.conninfo import conninfo_to_dict
+
+        info = conninfo_to_dict(database_url)
+    except Exception:  # noqa: BLE001 - an unparsable URL must not end up in the message
+        return "the configured address"
+    return f"{info.get('host', 'localhost')}:{info.get('port', 5432)}"
+
+
+def connect_database(database_url: str, **options: Any) -> Any:
     """Connect to PostgreSQL using psycopg, loaded only for DB workflows."""
 
     try:
@@ -521,7 +553,7 @@ def connect_database(database_url: str) -> Any:
             "PostgreSQL ingestion requires psycopg. Install with: "
             "python -m pip install -e '.[db]'"
         ) from exc
-    return psycopg.connect(database_url)
+    return psycopg.connect(database_url, **options)
 
 
 def _to_utc_datetime(value: object) -> datetime:
