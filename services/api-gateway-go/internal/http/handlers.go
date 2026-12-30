@@ -204,9 +204,6 @@ func (h *Handlers) Metrics(response http.ResponseWriter, _ *http.Request) {
 	h.refreshStore()
 	status := h.store.Status()
 	metrics := h.MetricsRegistry()
-	metrics.SetGauge("tsi_api_warnings_loaded", nil, boolGauge(status.WarningsLoaded))
-	metrics.SetGauge("tsi_api_warning_records", nil, float64(status.RecordCount))
-	metrics.SetGauge("tsi_api_last_reload_error", nil, boolGauge(status.LastError != ""))
 	metrics.SetGauge("tsi_api_stale_predictions", nil, stalePredictionGauge(status.DataAsOf))
 	if ingestionStore, ok := h.store.(IngestionMetricsStore); ok {
 		if ingestion, err := ingestionStore.IngestionMetrics(context.Background()); err == nil {

@@ -3,8 +3,11 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/KageRyo/trustworthy-stock-intelligence/services/api-gateway-go/internal/config"
@@ -70,9 +73,37 @@ func main() {
 		handlers,
 		apihttp.CORSConfig{AllowedOrigins: cfg.CORSAllowedOrigins},
 	)
+	listener, err := net.Listen("tcp", cfg.Address)
+	if err != nil {
+		logger.Error("service_start_failed", "schema_version", "tsi_log.v1", "service", "api_gateway", "stage", "listen", "error", err)
+		os.Exit(1)
+	}
 	logger.Info("service_started", "schema_version", "tsi_log.v1", "service", "api_gateway", "address", cfg.Address, "dependency", "postgresql")
-	if err := http.ListenAndServe(cfg.Address, router); err != nil {
+	if err := serve(&http.Server{
+		Handler: router,
+		// No ReadTimeout or WriteTimeout: both would cut off long on-demand analyses.
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}, listener); err != nil {
 		logger.Error("service_stopped", "schema_version", "tsi_log.v1", "service", "api_gateway", "error", err)
 		os.Exit(1)
 	}
+	logger.Info("service_stopped", "schema_version", "tsi_log.v1", "service", "api_gateway")
+}
+
+// serve runs until the server fails or the process is asked to stop. It then lets
+// running requests finish, within the 10 seconds that docker stop allows.
+func serve(server *http.Server, listener net.Listener) error {
+	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	failed := make(chan error, 1)
+	go func() { failed <- server.Serve(listener) }()
+	select {
+	case err := <-failed:
+		return err
+	case <-stop.Done():
+	}
+	deadline, cancelDeadline := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancelDeadline()
+	return server.Shutdown(deadline)
 }

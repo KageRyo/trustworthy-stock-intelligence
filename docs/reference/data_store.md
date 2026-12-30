@@ -123,7 +123,7 @@ python -m scripts.schedule_market_ingestion \
   --watchlist-name session-example
 ```
 
-Use `--once` for a job runner or smoke test. The default is disabled and emits a typed `scheduled_ingestion.v1` disabled summary without opening PostgreSQL:
+Use `--once` for a job runner or smoke test. It exits with 1 if every ticker failed, and with 0 after a `partial` run. The default is disabled and emits a typed `scheduled_ingestion.v1` disabled summary without opening PostgreSQL:
 
 ```bash
 python -m scripts.schedule_market_ingestion --disabled --once

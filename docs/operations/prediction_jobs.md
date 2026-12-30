@@ -10,7 +10,7 @@ queued -> running -> completed
 
 ## Schema and idempotency
 
-Migration `infra/postgres/init/005_prediction_jobs.sql` creates `prediction_jobs`. Every request has an `idempotency_key`; enqueueing the same key returns the existing row rather than creating duplicate work. A completed job records the `prediction_batch_id` and `result_run_id`. The existing unique `prediction_batches.run_id` constraint makes a worker crash between writing the prediction and acknowledging the job safe to retry.
+Migration `infra/postgres/init/005_prediction_jobs.sql` creates `prediction_jobs`. Every request has an `idempotency_key`; enqueueing the same key returns the existing row rather than creating duplicate work. A completed job records the `prediction_batch_id` and `result_run_id`. The run id is `prediction_job_<job id>`, so a job never writes to the run of a daily refresh or of another job. The existing unique `prediction_batches.run_id` constraint makes a worker crash between writing the prediction and acknowledging the job safe to retry.
 
 ## Claiming and failure states
 
@@ -30,7 +30,7 @@ worker_error
 unknown
 ```
 
-Retryable failures return to `queued` until `max_attempts`; terminal failures become `failed` with the code and a bounded message. Startup recovery requeues expired worker leases, or marks exhausted leases failed.
+Retryable failures return to `queued` until `max_attempts`; terminal failures become `failed` with the code and a bounded message. The worker requeues expired leases, or marks exhausted ones failed, when it starts and whenever it finds no job to claim.
 
 Recovery is fail-closed: a running row whose `locked_at` is older than the configured lease is requeued only while its attempt budget remains; exhausted rows become terminal `worker_error`. The worker runs this recovery pass before claiming new work. This behavior is covered by typed queue tests, but deployment still needs a PostgreSQL smoke test that kills/restarts a worker and verifies no duplicate prediction batch is served.
 
