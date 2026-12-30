@@ -551,6 +551,9 @@ def _run_baseline_from_market_bars(
     from scripts.predict_latest_baseline import parse_args, run_prediction
     from tsi.data.postgres import read_prediction_batch_id
 
+    # Writing a batch replaces every record of an existing run. The idempotency key comes from
+    # the client and could name another run, so the run id is built from the job's own id.
+    run_id = f"prediction_job_{job.id}"
     with TemporaryDirectory(prefix=f"tsi-job-{job.id}-") as temporary:
         root = Path(temporary)
         input_path = root / "market_bars.csv"
@@ -567,7 +570,7 @@ def _run_baseline_from_market_bars(
                     "--json-output",
                     str(json_path),
                     "--run-id",
-                    job.idempotency_key,
+                    run_id,
                     "--write-db",
                     "--database-url",
                     database_url,
@@ -577,8 +580,8 @@ def _run_baseline_from_market_bars(
             )
         )
     return PredictionJobResult(
-        prediction_batch_id=read_prediction_batch_id(database_url, job.idempotency_key),
-        result_run_id=job.idempotency_key,
+        prediction_batch_id=read_prediction_batch_id(database_url, run_id),
+        result_run_id=run_id,
     )
 
 
