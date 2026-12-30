@@ -466,6 +466,9 @@ def run_prediction_worker(
     while max_jobs is None or claimed < max_jobs:
         job = claim_next_prediction_job(database_url, worker_id)
         if job is None:
+            # A job whose worker died shortly before this one started has not expired at startup.
+            if recover_stale_prediction_jobs(database_url, lease_seconds=lease_seconds):
+                continue
             if once:
                 break
             sleep_fn(poll_seconds)
