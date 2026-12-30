@@ -2,6 +2,7 @@ package apihttp
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -97,7 +98,12 @@ func (h *Handlers) AddWatchlistTicker(response http.ResponseWriter, request *htt
 		Market: watchlist.Market(payload.Market),
 		Notes:  payload.Notes,
 	}); err != nil {
-		writeError(response, http.StatusBadRequest, newHTTPError("invalid_ticker", err.Error()))
+		var invalid watchlist.InvalidTickerError
+		if errors.As(err, &invalid) {
+			writeError(response, http.StatusBadRequest, newHTTPError("invalid_ticker", invalid.Error()))
+			return
+		}
+		writeError(response, http.StatusInternalServerError, err)
 		return
 	}
 	watchlistResponse, err := h.loadWatchlistResponse(request.PathValue("name"), request)

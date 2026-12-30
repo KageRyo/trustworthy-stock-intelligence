@@ -267,10 +267,15 @@ func (s *PostgresStore) RemoveTicker(ctx context.Context, name string, ticker st
 	return commandTag.RowsAffected() > 0, nil
 }
 
+// InvalidTickerError reports input that the caller can correct. Any other error is a server failure.
+type InvalidTickerError struct{ Message string }
+
+func (e InvalidTickerError) Error() string { return e.Message }
+
 func ResolveTicker(ticker string, market Market) (ResolvedTicker, error) {
 	normalized := strings.ToUpper(strings.TrimSpace(ticker))
 	if normalized == "" {
-		return ResolvedTicker{}, errors.New("ticker must not be empty")
+		return ResolvedTicker{}, InvalidTickerError{"ticker must not be empty"}
 	}
 	switch market {
 	case "", MarketAuto:
@@ -301,23 +306,23 @@ func ResolveTicker(ticker string, market Market) (ResolvedTicker, error) {
 	case MarketTWSE:
 		code := strings.TrimSuffix(normalized, ".TW")
 		if !isTaiwanLocalTicker(code) {
-			return ResolvedTicker{}, errors.New("twse market requires a Taiwan stock code")
+			return ResolvedTicker{}, InvalidTickerError{"twse market requires a Taiwan stock code"}
 		}
 		return ResolvedTicker{Ticker: code, QuerySymbol: code + ".TW", Market: string(MarketTWSE)}, nil
 	case MarketTPEX:
 		code := strings.TrimSuffix(normalized, ".TWO")
 		if !isTaiwanLocalTicker(code) {
-			return ResolvedTicker{}, errors.New("tpex market requires a Taiwan stock code")
+			return ResolvedTicker{}, InvalidTickerError{"tpex market requires a Taiwan stock code"}
 		}
 		return ResolvedTicker{Ticker: code, QuerySymbol: code + ".TWO", Market: string(MarketTPEX)}, nil
 	case MarketESB:
 		code := strings.TrimSuffix(normalized, ".EMERGING")
 		if !isTaiwanLocalTicker(code) {
-			return ResolvedTicker{}, errors.New("emerging market requires a Taiwan stock code")
+			return ResolvedTicker{}, InvalidTickerError{"emerging market requires a Taiwan stock code"}
 		}
 		return ResolvedTicker{Ticker: code, QuerySymbol: code + ".EMERGING", Market: string(MarketESB)}, nil
 	default:
-		return ResolvedTicker{}, fmt.Errorf("unsupported market: %s", market)
+		return ResolvedTicker{}, InvalidTickerError{fmt.Sprintf("unsupported market: %s", market)}
 	}
 }
 
