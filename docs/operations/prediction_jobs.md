@@ -10,7 +10,7 @@ queued -> running -> completed
 
 ## Schema and idempotency
 
-Migration `infra/postgres/init/005_prediction_jobs.sql` creates `prediction_jobs`. Every request has an `idempotency_key`; enqueueing the same key returns the existing row rather than creating duplicate work. A completed job records the `prediction_batch_id` and `result_run_id`. The existing unique `prediction_batches.run_id` constraint makes a worker crash between writing the prediction and acknowledging the job safe to retry.
+Migration `infra/postgres/init/005_prediction_jobs.sql` creates `prediction_jobs`. Every request has an `idempotency_key`; enqueueing the same key returns the existing row rather than creating duplicate work. A completed job records the `prediction_batch_id` and `result_run_id`. The run id is `prediction_job_<job id>`, so a job never writes to the run of a daily refresh or of another job. The existing unique `prediction_batches.run_id` constraint makes a worker crash between writing the prediction and acknowledging the job safe to retry.
 
 ## Claiming and failure states
 

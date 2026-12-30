@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pandas as pd
 import pytest
 
 from tsi.data import prediction_jobs as jobs
@@ -208,6 +209,29 @@ def test_worker_completes_a_job_and_handles_idle(monkeypatch) -> None:
     assert summary.completed_count == 1
     assert summary.failed_count == 0
     assert calls == ["completed"]
+
+
+def test_job_results_never_use_the_client_key_as_run_id(monkeypatch, tmp_path) -> None:
+    """Writing a batch replaces that run, so a client key must not be able to name one."""
+
+    job = jobs._job_from_row(_row(status="running", attempt_count=1, worker_id="worker-a"))
+    assert job is not None
+    job = job.model_copy(update={"idempotency_key": "daily_us_20261228T000000_0123456789ab"})
+    written: list[str] = []
+    monkeypatch.setattr(
+        "scripts.predict_latest_baseline.run_prediction", lambda args: written.append(args.run_id),
+    )
+    monkeypatch.setattr(
+        "tsi.data.postgres.read_prediction_batch_id", lambda _url, run_id: f"batch-of-{run_id}",
+    )
+
+    result = jobs._run_baseline_from_market_bars(
+        job, pd.DataFrame({"ticker": ["NVDA"]}), "postgresql://test", str(tmp_path),
+    )
+
+    assert written == ["prediction_job_job-1"]
+    assert result.result_run_id == "prediction_job_job-1"
+    assert result.prediction_batch_id == "batch-of-prediction_job_job-1"
 
 
 def test_worker_persists_typed_failure_and_retry_count(monkeypatch) -> None:
