@@ -2,6 +2,10 @@
 
 Historical release scopes below retain the issue status at each release. The current universe-data decision is [ADR 0010](../decisions/0010-accept-universe-data-limitations.md): accept the disclosed limitation and defer the formal historical benchmark; Issue #29 is retired as not planned, not as completed research.
 
+## 0.11.6 Scope
+
+Fixes for the prediction queue, the Go API and the daily refresh, plus a synthetic demo stack (`make demo`). Each prediction job writes only its own batch, so a client-supplied idempotency key can no longer replace a daily batch. The served model is unchanged. No retraining or database migration is included. Let running prediction jobs finish before the update, and run `make local-services-install` once after it.
+
 ## 0.11.5 Scope
 
 Security maintenance for the Go API and the locked environments. The Go API builds with Go 1.27.5, the frontend dependencies are refreshed, and `uv.lock` uses docutils 0.23.1 and filelock 4.3.0. The Python package code and its dependency ranges are the same as `0.11.4`. No retraining or database migration is included.
@@ -118,8 +122,8 @@ Configure PyPI's Trusted Publisher with owner `KageRyo`, repository `trustworthy
 The package-only release sequence is:
 
 ```bash
-git tag -a v0.11.5 -m "release: v0.11.5"
-git push origin v0.11.5
+git tag -a v0.11.6 -m "release: v0.11.6"
+git push origin v0.11.6
 ```
 
 ## 0.4.0 Scope
@@ -189,6 +193,6 @@ The CI `Watchlist-to-warning E2E` job additionally starts PostgreSQL 17, applies
 1. Prepare the version and changelog changes on a release branch.
 1. Merge the release PR only after all required checks pass.
 1. Confirm the merge commit is the current `main` head and rerun all checks.
-1. Create an annotated `v0.11.5` tag on that verified commit.
+1. Create an annotated `v0.11.6` tag on that verified commit.
 1. Push the tag. The release workflow publishes to PyPI and then creates the GitHub Release with `--verify-tag`; do not create the release by hand first.
 1. Confirm the remote tag, release target, release notes, and downloadable source archives.

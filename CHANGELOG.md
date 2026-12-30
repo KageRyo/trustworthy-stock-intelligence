@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.11.6 - 2026-12-30
+
+- Give each prediction job its own run ID, `prediction_job_<job id>`. Before, a request whose `idempotency_key` was the run ID of a daily batch replaced that batch with the result for one ticker. `result_run_id` of a new job no longer equals its `idempotency_key`; stored jobs keep their values.
+- Recover expired prediction jobs while the worker is running, not only when it starts.
+- Finish running requests when the Go API is stopped, return `500 internal_error` instead of `400 invalid_ticker` when the database is down, and list each `/metrics` series once.
+- Exit with an error when `scripts.schedule_market_ingestion --once` fails for every ticker.
+- Report the market, reason and report path when PostgreSQL stops a daily refresh. Run `make local-services-install` once after the update.
+- Add `make demo`, which runs the whole stack on synthetic data with Docker only.
+- Refresh frontend dependencies.
+
 ## 0.11.5 - 2026-12-22
 
 - Build the Go API with Go 1.27.5, which fixes two standard-library vulnerabilities reachable from the API: GO-2026-7052 in `net/http` HTTP/2 and GO-2026-7038 in `encoding/json`.

@@ -7,13 +7,13 @@ authors:
 repository-code: "https://github.com/KageRyo/trustworthy-stock-intelligence"
 url: "https://github.com/KageRyo/trustworthy-stock-intelligence"
 license: "Apache-2.0"
-version: "0.11.5"
-date-released: "2026-12-22"
+version: "0.11.6"
+date-released: "2026-12-30"
 abstract: >-
   Research software for stock drawdown-risk analysis with temporal validation,
   calibration, uncertainty, trust scores and warning explanations. Version
-  0.11.5 builds the Go API with a patched Go standard library and refreshes
-  locked dependencies. The served model is unchanged. It is not externally
+  0.11.6 fixes the prediction queue, the Go API and the daily refresh, and adds
+  a demo on synthetic data. The served model is unchanged. It is not externally
   validated research or investment advice.
 keywords:
   - stock risk
