@@ -111,12 +111,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         },
     )
     if args.once or not config.enabled:
-        print(
-            run_scheduled_ingestion_once(
-                config,
-                read_latest_bar=read_latest_market_bar,
-            ).model_dump_json(indent=2)
-        )
+        summary = run_scheduled_ingestion_once(config, read_latest_bar=read_latest_market_bar)
+        print(summary.model_dump_json(indent=2))
+        # Timers and scripts only see the exit code. "partial" still stored data, so it is no error.
+        if summary.status == "failed":
+            raise SystemExit(1)
         return
     run_scheduler(config)
 

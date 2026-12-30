@@ -11,7 +11,6 @@ Environment="PATH=@PATH@"
 EnvironmentFile=@ROOT@/.env
 Environment=OMP_NUM_THREADS=4
 Environment=OPENBLAS_NUM_THREADS=4
-ExecStartPre="@ROOT@/.venv/bin/python" -m scripts.local_services check-db
 ExecStart="@ROOT@/.venv/bin/python" -m scripts.refresh_daily_models --market %i
 Restart=on-failure
 RestartSec=900
